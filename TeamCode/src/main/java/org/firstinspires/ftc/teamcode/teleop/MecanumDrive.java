@@ -1,28 +1,40 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
 @Configurable
 public class MecanumDrive extends LinearOpMode {
 
     private CRServo servo;
-    public static double outakeVelocity;
-    private boolean outakeOn = false;
+    private Servo blocker1;
+    private Servo blocker2;
+    public static double outakeVelocity = 1250.0;
+    public static boolean outakeOn = false;
+    public static boolean manualOutake = false;
     private double directionFlip = 1;
+    private boolean blockerOn = false;
+
+    private TelemetryManager panelsTelemetry;
 
     @Override
     public void runOpMode() throws InterruptedException {
+        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
         // Declare our motors
         // Make sure your ID's match your configuration
 
         servo = hardwareMap.get(CRServo.class, "servo0");
+        blocker1 = hardwareMap.get(Servo.class, "blocker1");
+        blocker2 = hardwareMap.get(Servo.class, "blocker2");
         DcMotor FL = hardwareMap.dcMotor.get("FL");
         DcMotor BL = hardwareMap.dcMotor.get("BL");
         DcMotor FR = hardwareMap.dcMotor.get("FR");
@@ -59,15 +71,66 @@ public class MecanumDrive extends LinearOpMode {
             double backLeftPower = (y - x + rx) / denominator;
             double frontRightPower = (y - x - rx) / denominator;
             double backRightPower = (y + x - rx) / denominator;
+/*
+            blocker1.setPosition(1.0);
 
-            if(gamepad1.a){intake.setPower(100);}
-            else {intake.setPower(0);}
-            if(gamepad1.x){servo.setPower(1.0);}
-            else {servo.setPower(0);}
-            if(gamepad1.b){servo.setPower(-100);}
-            if(gamepad1.dpad_left){intake.setPower(-100);}
-            gamepad1.setLedColor(255.0, 0.0, 255.0, 999999999);
+            blocker2.setPosition(1.0);
+            //blocker2.setPosition(180.0);
+
+
+
+ */
+            blocker1.setDirection(Servo.Direction.REVERSE);
+            blocker2.setDirection(Servo.Direction.FORWARD);
+
+            if (gamepad1.a) {
+                intake.setPower(1.0);
+            } else {
+                intake.setPower(0);
+            }
+
+            if (gamepad1.bWasPressed()) {
+                if (blockerOn) {
+                    blockerOn = false;
+                } else {
+                    blockerOn = true;
+                }
+            }
+            if(blockerOn) {
+                blocker1.setPosition(1.0);
+                blocker2.setPosition(1.0);
+            } else {
+                blocker1.setPosition(0.5);
+                blocker2.setPosition(0.5);
+            }
+
+            if(gamepad1.x) {
+                servo.setPower(1.0);
+            }
+            else {
+                servo.setPower(0);
+            }
+
+
+            if(gamepad1.dpad_left) {
+                servo.setPower(-1.0);
+            }
+
+            if(gamepad1.dpad_down) {
+                intake.setPower(-1.0);
+            }
+
             if(gamepad1.leftBumperWasPressed()){
+                manualOutake = false;
+                if(outakeOn){
+                    outakeOn = false;
+                }
+                else {
+                    outakeOn = true;
+                }
+            }
+            if(gamepad1.rightBumperWasPressed()){
+                manualOutake = true;
                 if(outakeOn){
                     outakeOn = false;
                 }
@@ -76,10 +139,16 @@ public class MecanumDrive extends LinearOpMode {
                 }
             }
 
+
             if(outakeOn) {
                 gamepad1.rumble(1); // 1250 shoots from edge into bucket, meant to be configured via panels
-                while (outakeOn) {
-                    outake.setVelocity(outakeVelocity);
+                //while (outakeOn) {
+                    if (manualOutake){
+                        outake.setVelocity(((gamepad1.left_trigger) * 100.0) * 50);
+                    }
+                    else {
+                        outake.setVelocity(outakeVelocity);
+                    //}
                 }
             }
 
@@ -99,6 +168,12 @@ public class MecanumDrive extends LinearOpMode {
             //else {backLeftPower = 0;}
             //if(gamepad1.b){backRightPower = 1;}
             //else {backRightPower = 0;}
+
+            panelsTelemetry.addData("Blocker 1 direction",  blocker1.getDirection());
+            panelsTelemetry.addData("Blocker 2 direction",  blocker2.getDirection());
+            panelsTelemetry.update(telemetry);
+
+
 
             FL.setPower(frontLeftPower);
             BL.setPower(backLeftPower);
