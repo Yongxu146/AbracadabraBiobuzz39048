@@ -72,6 +72,11 @@ public class AutonomosBlue extends LinearOpMode {
 
         state = States.SPINUP; // Statemachine
 
+        drive(0.5,1, true);
+
+
+
+
 //        if (isStopRequested()) return;
 
         while (opModeIsActive()) {
@@ -140,6 +145,83 @@ public class AutonomosBlue extends LinearOpMode {
             BR.setPower(backRightPower);
 
              */
+        }
+    }
+    public void drive(double speed, int seconds, boolean direction){ //For reverse
+
+
+        // Add comment
+        if (opModeIsActive()) {
+
+
+            // Add comment
+//            FL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//            FR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//            BL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//            BR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+
+            // Add comment
+//            FL.setTargetPosition(seconds);
+//            FR.setTargetPosition(seconds);
+//            BL.setTargetPosition(seconds);
+//            BR.setTargetPosition(seconds);
+
+
+            // Add comment
+//            FL.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//            FR.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//            BL.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//            BR.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+            if (direction== true ){
+                FR.setDirection(DcMotorSimple.Direction.REVERSE);
+                FL.setDirection(DcMotorSimple.Direction.REVERSE); //mec mount it reverse
+                BR.setDirection(DcMotorSimple.Direction.REVERSE);
+                BL.setDirection(DcMotorSimple.Direction.FORWARD);
+            }
+            else {
+                FR.setDirection(DcMotorSimple.Direction.FORWARD);
+                FL.setDirection(DcMotorSimple.Direction.FORWARD); //mec mount it reverse
+                BR.setDirection(DcMotorSimple.Direction.FORWARD);
+                BL.setDirection(DcMotorSimple.Direction.REVERSE);
+            }
+
+
+
+
+            // Add comment
+            FL.setPower(speed);
+            FR.setPower(speed);
+            BL.setPower(speed);
+            BR.setPower(speed);
+
+            sleep(seconds);
+
+
+            // DOnt need telemetry for now
+//            while (opModeIsActive() &&
+//                    (FL.isBusy() && FR.isBusy() && BL.isBusy() && BR.isBusy() )) {
+//
+//
+//                // Add comment
+//                telemetry.addData("Running to", "Left: " + ticks + " | Right: " + ticks);
+//                telemetry.addData("Current pos", "F_Left: " + FL.getCurrentPosition() + " | F_Right: " + FR.getCurrentPosition() + " | B_Left" + BL.getCurrentPosition() + " | B_Right" + BR.getCurrentPosition());
+//                telemetry.update();
+//            }
+//
+//
+//            // Add comment
+//            telemetry.addData("Running to", "Left: " + ticks + " | Right: " + ticks);
+//            telemetry.addData("Current pos", "F_Left: " + FL.getCurrentPosition() + " | F_Right: " + FR.getCurrentPosition() + " | B_Left" + BL.getCurrentPosition() + " | B_Right" + BR.getCurrentPosition());
+//            telemetry.update();
+
+
+            // Add comment
+            FL.setPower(0);
+            FR.setPower(0);
+            BL.setPower(0);
+            BR.setPower(0);
         }
     }
 }
